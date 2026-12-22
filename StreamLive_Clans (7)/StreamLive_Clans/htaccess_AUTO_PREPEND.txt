@@ -1,0 +1,10 @@
+# ПОЛОЖИ эти строки в КОРНЕВОЙ .htaccess сайта StreamLive
+# (там же, где index.php), путь поправь под себя:
+
+php_value auto_prepend_file "/HOME/ПУТЬ/к/сайту/includes/clans_init.php"
+
+# Пример для многих хостингов:
+# php_value auto_prepend_file "/var/www/u123/data/www/site.ru/includes/clans_init.php"
+
+# Если php_value запрещён, используй .user.ini в корне:
+# auto_prepend_file = /полный/путь/includes/clans_init.php

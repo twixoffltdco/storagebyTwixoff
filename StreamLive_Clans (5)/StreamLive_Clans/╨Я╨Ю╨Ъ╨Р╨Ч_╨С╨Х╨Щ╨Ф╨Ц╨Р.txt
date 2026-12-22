@@ -1,0 +1,21 @@
+ПОЧЕМУ НЕТ ПОКАЗА НА ФОРУМЕ/ПРОФИЛЕ
+===================================
+/clans/ — отдельный модуль. Создание клана там работает.
+Показ бейджа на всём StreamLive включается только через хук скрипта.
+
+ОБЯЗАТЕЛЬНО:
+1) Залей файлы аддона (api, assets/icons, assets/clans-inject.js, includes/*)
+
+2) В КОНЕЦ includes/functions.php (StreamLive) одна строка:
+   require_once __DIR__ . '/clans_init.php';
+
+   clans_init.php делает output-buffer и вставляет [TAG] у ников + скрипт.
+
+3) Проверка API:
+   {"action":"display_status"}
+   cache_rows > 0, my_clan не null
+
+4) Если cache пустой:
+   {"action":"rebuild_badges"} под admin
+
+Без пункта 2 бейджа на форуме не будет.

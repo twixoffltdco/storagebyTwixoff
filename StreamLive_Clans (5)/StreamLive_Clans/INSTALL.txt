@@ -1,0 +1,85 @@
+StreamLive Clans — Production Plugin
+====================================
+
+Ядро StreamLive НЕ переписывается. Плагин подключает includes/functions.php и auth.php только на чтение.
+
+РАЗМЕЩЕНИЕ (корень сайта, рядом с includes/):
+
+  api/clans_lib.php
+  api/clans_api.php
+  clans/index.php
+  admin/clans_admin.php
+  includes/clans_badge.php
+  cron/clans_inactivity.php
+  sql/schema-clans.sql (или schema.sql)
+  sql/install.php
+  assets/icons/*.svg   (24 SVG)
+
+УСТАНОВКА:
+  1) Залить файлы
+  2) Открыть /sql/install.php?run=1  ИЛИ  mysql < sql/schema-clans.sql (или schema.sql)
+  3) Открыть /clans/
+
+ИНТЕГРАЦИЯ БЕЙДЖА РЯДОМ С НИКОМ:
+  В шаблоне, где выводится username, после имени:
+    <?php
+      if (!function_exists('clans_badge_html')) {
+        $b = $_SERVER['DOCUMENT_ROOT'].'/includes/clans_badge.php';
+        if (is_file($b)) require_once $b;
+      }
+      if (function_exists('clans_badge_html')) echo clans_badge_html((int)$userId);
+    ?>
+  Либо batch API: POST /api/clans_api.php {"action":"badge","user_ids":[1,2,3]}
+
+CRON неактивности (раз в сутки):
+  php cron/clans_inactivity.php
+  или POST action=cron_inactivity (admin / cron_key)
+
+АДМИНКА:
+  /admin/clans_admin.php  (роль admin в users.role)
+
+API (POST JSON, action=...):
+  health, icons, list, get, create, update, members, join, leave,
+  apps_list, apps_decide, invite, invite_respond, my_invites,
+  set_role, kick, transfer_leader, events, discuss_list, discuss_create,
+  chat_list, chat_send, badge, admin_list, admin_set, cron_inactivity
+
+---
+БЕЙДЖ КЛАНА У НИКА (форум / профиль)
+=====================================
+1) PHP рядом с ником:
+   require_once $_SERVER['DOCUMENT_ROOT'].'/includes/clans_badge.php';
+   echo clans_format_username((int)$user['id'], $user['username']);
+
+2) Карточка в профиле:
+   require_once $_SERVER['DOCUMENT_ROOT'].'/includes/clans_profile_widget.php';
+   echo clans_profile_widget((int)$profileUserId);
+
+3) Авто-JS (footer layout):
+   <?php
+     require_once $_SERVER['DOCUMENT_ROOT'].'/includes/clans_badge.php';
+     clans_badge_assets();
+   ?>
+   На элементах с ником добавь data-user-id="<?= (int)$uid ?>"
+
+4) После вступления пересобери кеш (admin):
+   POST /api/clans_api.php {"action":"rebuild_badges"}
+
+УСТАНОВЩИК API ЗАКРЫТ после SUCCESS.
+Повтор: /api/clans_install.php?key=СЕКРЕТ (только admin)
+
+АВТО-БЕЙДЖ НА УРОВНЕ АДДОНА
+============================
+1) Залить assets/clans-inject.js → /assets/clans-inject.js
+2) Залить assets/icons/*.svg → /assets/icons/
+3) Подключить ОДНУ строку в общий layout сайта (footer или head):
+   <script src="/assets/clans-inject.js" defer></script>
+   ИЛИ
+   <script src="/addon/loader.js" defer></script>
+
+Полный авто-режим PHP (весь сайт):
+   require_once '/path/to/StreamLive_Clans/addon/auto_prepend.php';
+   (в index.php / bootstrap / auto_prepend_file)
+
+Бейджи подтягиваются по data-user-id, ссылкам profile/user/ID и по username.
+После вступления в клан: POST {"action":"rebuild_badges"} под admin, если кеш пуст.

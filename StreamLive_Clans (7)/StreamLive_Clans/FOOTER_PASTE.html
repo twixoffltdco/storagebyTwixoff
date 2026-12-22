@@ -1,0 +1,13 @@
+<!-- Вставь в футер ЛЮБОЙ шаблон StreamLive / форума. Бейджи подтянутся с API. -->
+<script>
+(function(){
+  if(window.__SLC) return; window.__SLC=1;
+  fetch('/api/clans_api.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'badge_all'})})
+  .then(r=>r.json()).then(function(j){
+    var MAP=(j&&j.badges)||{};
+    function put(el,b){if(!el||!b||!b.tag)return;if(el.parentNode&&el.parentNode.querySelector&&el.parentNode.querySelector('.sl-clan-badge'))return;var a=document.createElement('a');a.className='sl-clan-badge';a.href='/clans/?clan_id='+b.clan_id;a.textContent='['+b.tag+']';a.style.cssText='display:inline-flex;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid #7dd3fc;color:#7dd3fc;text-decoration:none;font-size:11px;font-weight:700';el.insertAdjacentElement('afterend',a);}
+    function run(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href')||'';var m=h.match(/(?:user|profile|member)[/=]?([0-9]+)/i)||h.match(/[?&](?:id|uid|user_id)=([0-9]+)/i);if(m&&MAP[m[1]])put(a,MAP[m[1]]);});}
+    run(); setTimeout(run,1500);
+  }).catch(function(){});
+})();
+</script>

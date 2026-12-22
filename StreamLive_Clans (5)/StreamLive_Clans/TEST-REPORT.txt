@@ -1,0 +1,22 @@
+StreamLive Clans — test report (sandbox)
+========================================
+Automated:
+  php -l on clans_lib.php, clans_api.php, clans/index.php, install.php — PASS
+  24 SVG files generated — PASS
+  schema.sql present — PASS
+
+Requires live StreamLive DB (NOT run in this sandbox):
+  install schema
+  create clan / unique tag
+  open join / apply / invite
+  one-time auto-accept
+  roles / kick / transfer
+  discuss / chat membership check
+  inactivity cron
+  badge next to username (needs template include)
+  admin panel
+
+Limitations:
+  Username badge is not auto-injected into every StreamLive template without one-line include (core is not modified by design).
+  Notifications use best-effort inserts into common notification table names if present.
+  Full XenForo parity for every edge UI is incremental; server rules for roles/join/xp are implemented.

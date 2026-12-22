@@ -1,0 +1,25 @@
+СДЕЛАЙ РОВНО ТАК (иначе показа не будет)
+========================================
+
+1) Скопируй файл:
+   StreamLive_Clans/includes/clans_init.php
+   → на сервер в:
+   /includes/clans_init.php
+   (рядом с functions.php твоего StreamLive)
+
+2) Открой /includes/functions.php и в САМЫЙ КОНЕЦ файла добавь:
+
+   if (is_file(__DIR__.'/clans_init.php')) require_once __DIR__.'/clans_init.php';
+
+3) Открой /clans/check_display.php
+   Должно быть:
+   - db: yes
+   - members > 0 (если ты в клане)
+   - cache > 0
+   - clans_init.php in includes: YES
+   - demo badge рядом с ником
+
+4) Ctrl+F5 на профиле/форуме.
+
+Если check_display пишет cache 0 — зайди в /clans/ под своим аккаунтом
+или admin POST {"action":"rebuild_badges"} на /api/clans_api.php

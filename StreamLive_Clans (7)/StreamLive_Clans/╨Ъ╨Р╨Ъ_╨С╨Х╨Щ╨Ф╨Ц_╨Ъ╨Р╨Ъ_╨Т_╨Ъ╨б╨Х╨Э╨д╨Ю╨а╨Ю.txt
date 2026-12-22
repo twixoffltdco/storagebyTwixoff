@@ -1,0 +1,37 @@
+КАК В XENFORO GUILDS — БЕЙДЖ У НИКА НА ВСЁМ САЙТЕ
+=================================================
+
+В StreamLive ник почти везде рисуется через ОДНУ функцию:
+
+  render_user_badge($user)
+
+Туда уже вшиты: аватар, ник, verify, native-badge.
+Клан должен быть ТОЧНО ТАК ЖЕ — четвёртый суффикс.
+
+ШАГИ:
+1) Залей файл:
+   includes/clans_streamlive_hook.php  →  /includes/clans_streamlive_hook.php
+
+2) Открой /includes/functions.php
+   Найди render_user_badge (поиск по сайту: render_user_badge)
+
+3) Замени строку:
+   $inner = $img . $nameHtml . $verified . $native;
+
+   на:
+
+   if (is_file(__DIR__ . '/clans_streamlive_hook.php')) require_once __DIR__ . '/clans_streamlive_hook.php';
+   $clanBadge = function_exists('clans_badge_html_for_user') ? clans_badge_html_for_user($user) : '';
+   $inner = $img . $nameHtml . $verified . $native . $clanBadge;
+
+4) Сохрани. Обнови форум Ctrl+F5.
+
+Готово. [TAG] появится рядом с ником везде, где используется render_user_badge
+(форум, комментарии, карточки пользователей и т.д.) — как guild badge в XenForo.
+
+НЕ нужно:
+- output buffer
+- footer JS
+- правки каждого шаблона вручную
+
+Нужно только: хук-файл + 2 строки в render_user_badge.

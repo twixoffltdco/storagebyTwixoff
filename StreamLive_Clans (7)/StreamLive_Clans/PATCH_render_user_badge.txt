@@ -1,0 +1,22 @@
+=== ПАТЧ StreamLive includes/functions.php (как бейджи verify/native) ===
+
+Найди функцию render_user_badge и строку:
+
+  $inner = $img . $nameHtml . $verified . $native;
+
+Замени на:
+
+  if (is_file(__DIR__ . '/clans_streamlive_hook.php')) {
+    require_once __DIR__ . '/clans_streamlive_hook.php';
+  }
+  $clanBadge = function_exists('clans_badge_html_for_user') ? clans_badge_html_for_user($user) : '';
+  $inner = $img . $nameHtml . $verified . $native . $clanBadge;
+
+Файл хука положи сюда:
+  /includes/clans_streamlive_hook.php
+
+Это тот же принцип, что у XenForo Guilds: бейдж встраивается в ЕДИНЫЙ рендер ника.
+Везде, где сайт вызывает render_user_badge() — форум, комменты, мини-профиль — будет [TAG].
+
+Если где-то ник выводится "голым" echo $username без render_user_badge —
+там бейджа не будет, пока тот шаблон не переведён на render_user_badge (как и задумано в StreamLive).
